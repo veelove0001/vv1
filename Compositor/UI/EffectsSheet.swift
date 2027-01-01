@@ -15,8 +15,8 @@ struct EffectsSheet: View {
                         ColorSwatch(color: Color(red: Double(color.red), green: Double(color.green), blue: Double(color.blue)))
                     }
                     .buttonStyle(.plain)
-                    .help(kind.rawValue + " color")
-                    .accessibilityLabel(kind.rawValue + " color")
+                    .help(String.localizedStringWithFormat(NSLocalizedString("%@ color", comment: ""), kind.rawValue.localized))
+                    .accessibilityLabel(String.localizedStringWithFormat(NSLocalizedString("%@ color", comment: ""), kind.rawValue.localized))
                 }
             }
             switch kind {
@@ -30,10 +30,10 @@ struct EffectsSheet: View {
             }
             Divider()
             HStack {
-                Button("Cancel") { session.finishEffectsEditing(commit: false) }
+                Button("Cancel".localized) { session.finishEffectsEditing(commit: false) }
                     .configuredNativeShortcut(.escape)
                 Spacer()
-                Button("OK") { session.finishEffectsEditing(commit: true) }
+                Button("OK".localized) { session.finishEffectsEditing(commit: true) }
                     .configuredNativeShortcut(.return).buttonStyle(.borderedProminent)
             }
         }
@@ -44,10 +44,10 @@ struct EffectsSheet: View {
 
     @ViewBuilder private var stroke: some View {
         if let effect = session.editingEffects.stroke {
-            slider("Size", value: Binding(get: { effect.size }, set: { size in
+            slider("Size".localized, value: Binding(get: { effect.size }, set: { size in
                 session.changeEffects { $0.stroke?.size = size }
             }), range: 0...20, inputRange: 0...StrokeEffect.maxSize, unit: "px")
-            slider("Opacity", value: Binding(get: { CGFloat(effect.opacity * 100) }, set: { value in
+            slider("Opacity".localized, value: Binding(get: { CGFloat(effect.opacity * 100) }, set: { value in
                 session.changeEffects { $0.stroke?.opacity = Double(value) / 100 }
             }), range: 0...100, unit: "%")
             HStack(spacing: 10) {
@@ -65,16 +65,16 @@ struct EffectsSheet: View {
 
     @ViewBuilder private var shadow: some View {
         if let effect = session.editingEffects.shadow {
-            slider("Opacity", value: Binding(get: { CGFloat(effect.opacity * 100) }, set: { value in
+            slider("Opacity".localized, value: Binding(get: { CGFloat(effect.opacity * 100) }, set: { value in
                 session.changeEffects { $0.shadow?.opacity = Double(value) / 100 }
             }), range: 0...100, unit: "%")
-            slider("Angle", value: Binding(get: { effect.angle }, set: { angle in
+            slider("Angle".localized, value: Binding(get: { effect.angle }, set: { angle in
                 session.changeEffects { $0.shadow?.angle = angle }
             }), range: -180...180, unit: "°")
-            slider("Distance", value: Binding(get: { effect.distance }, set: { distance in
+            slider("Distance".localized, value: Binding(get: { effect.distance }, set: { distance in
                 session.changeEffects { $0.shadow?.distance = distance }
             }), range: 0...100, inputRange: 0...5000, unit: "px")
-            slider("Blur", value: Binding(get: { effect.blur }, set: { blur in
+            slider("Blur".localized, value: Binding(get: { effect.blur }, set: { blur in
                 session.changeEffects { $0.shadow?.blur = blur }
             }), range: 0...100, inputRange: 0...500, unit: "px")
         }
@@ -82,7 +82,7 @@ struct EffectsSheet: View {
 
     @ViewBuilder private var colorOverlay: some View {
         if let effect = session.editingEffects.colorOverlay {
-            slider("Opacity", value: Binding(get: { CGFloat(effect.opacity * 100) }, set: { value in
+            slider("Opacity".localized, value: Binding(get: { CGFloat(effect.opacity * 100) }, set: { value in
                 session.changeEffects { $0.colorOverlay?.opacity = Double(value) / 100 }
             }), range: 0...100, unit: "%")
         }
@@ -90,16 +90,16 @@ struct EffectsSheet: View {
 
     @ViewBuilder private var innerShadow: some View {
         if let effect = session.editingEffects.innerShadow {
-            slider("Opacity", value: Binding(get: { CGFloat(effect.opacity * 100) }, set: { value in
+            slider("Opacity".localized, value: Binding(get: { CGFloat(effect.opacity * 100) }, set: { value in
                 session.changeEffects { $0.innerShadow?.opacity = Double(value) / 100 }
             }), range: 0...100, unit: "%")
-            slider("Angle", value: Binding(get: { effect.angle }, set: { angle in
+            slider("Angle".localized, value: Binding(get: { effect.angle }, set: { angle in
                 session.changeEffects { $0.innerShadow?.angle = angle }
             }), range: -180...180, unit: "°")
-            slider("Distance", value: Binding(get: { effect.distance }, set: { distance in
+            slider("Distance".localized, value: Binding(get: { effect.distance }, set: { distance in
                 session.changeEffects { $0.innerShadow?.distance = distance }
             }), range: 0...50, inputRange: 0...5000, unit: "px")
-            slider("Blur", value: Binding(get: { effect.blur }, set: { blur in
+            slider("Blur".localized, value: Binding(get: { effect.blur }, set: { blur in
                 session.changeEffects { $0.innerShadow?.blur = blur }
             }), range: 0...100, inputRange: 0...500, unit: "px")
         }
@@ -107,10 +107,10 @@ struct EffectsSheet: View {
 
     @ViewBuilder private var outerGlow: some View {
         if let effect = session.editingEffects.outerGlow {
-            slider("Size", value: Binding(get: { effect.size }, set: { size in
+            slider("Size".localized, value: Binding(get: { effect.size }, set: { size in
                 session.changeEffects { $0.outerGlow?.size = size }
             }), range: 0...100, inputRange: 0...500, unit: "px")
-            slider("Opacity", value: Binding(get: { CGFloat(effect.opacity * 100) }, set: { value in
+            slider("Opacity".localized, value: Binding(get: { CGFloat(effect.opacity * 100) }, set: { value in
                 session.changeEffects { $0.outerGlow?.opacity = Double(value) / 100 }
             }), range: 0...100, unit: "%")
         }
@@ -118,10 +118,10 @@ struct EffectsSheet: View {
 
     @ViewBuilder private var innerGlow: some View {
         if let effect = session.editingEffects.innerGlow {
-            slider("Size", value: Binding(get: { effect.size }, set: { size in
+            slider("Size".localized, value: Binding(get: { effect.size }, set: { size in
                 session.changeEffects { $0.innerGlow?.size = size }
             }), range: 0...100, inputRange: 0...500, unit: "px")
-            slider("Opacity", value: Binding(get: { CGFloat(effect.opacity * 100) }, set: { value in
+            slider("Opacity".localized, value: Binding(get: { CGFloat(effect.opacity * 100) }, set: { value in
                 session.changeEffects { $0.innerGlow?.opacity = Double(value) / 100 }
             }), range: 0...100, unit: "%")
         }
@@ -129,7 +129,7 @@ struct EffectsSheet: View {
 
     @ViewBuilder private var fill: some View {
         if let effect = session.editingEffects.fill {
-            slider("Opacity", value: Binding(get: { CGFloat(effect.opacity * 100) }, set: { value in
+            slider("Opacity".localized, value: Binding(get: { CGFloat(effect.opacity * 100) }, set: { value in
                 session.changeEffects { $0.fill?.opacity = Double(value) / 100 }
             }), range: 0...100, unit: "%")
         }

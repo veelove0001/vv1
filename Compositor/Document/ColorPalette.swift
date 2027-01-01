@@ -245,12 +245,12 @@ enum ColorPickerTarget: Equatable {
     case dialog(title: String)
     var title: String {
         switch self {
-        case .text: return "Color Picker (Text Color)"
-        case .shapeFill: return "Color Picker (Fill Color)"
-        case .shapeStroke: return "Color Picker (Stroke Color)"
-        case .effect(let kind): return "Color Picker (\(kind.rawValue) Color)"
-        case .palette(let background): return background ? "Color Picker (Background Color)" : "Color Picker (Foreground Color)"
-        case .filterColor(_, let title), .dialog(let title): return "Color Picker (\(title))"
+        case .text: return "Color Picker (Text Color)".localized
+        case .shapeFill: return "Color Picker (Fill Color)".localized
+        case .shapeStroke: return "Color Picker (Stroke Color)".localized
+        case .effect(let kind): return String.localizedStringWithFormat(NSLocalizedString("Color Picker (%@ Color)", comment: ""), kind.localizedName)
+        case .palette(let background): return (background ? "Color Picker (Background Color)" : "Color Picker (Foreground Color)").localized
+        case .filterColor(_, let title), .dialog(let title): return String.localizedStringWithFormat(NSLocalizedString("Color Picker (%@)", comment: ""), title.localized)
         }
     }
 }

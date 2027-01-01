@@ -290,7 +290,7 @@ struct KeyboardShortcutsSettings: View {
                         Text(group).font(.headline).padding(.top, 8)
                         ForEach(matches(in: group)) { definition in
                             HStack {
-                                Text(definition.title)
+                                Text(definition.title.localized)
                                 Spacer()
                                 ShortcutRecorder(chord: draft[definition.id] ?? definition.original,
                                     recording: recording == definition.id,
@@ -308,7 +308,7 @@ struct KeyboardShortcutsSettings: View {
                                                 recording = nil
                                             } label: { Image(systemName: "xmark.circle.fill") }
                                                 .buttonStyle(.borderless).foregroundStyle(.secondary)
-                                                .help("Remove this shortcut").padding(.trailing, 7)
+                                                .help("Remove this shortcut".localized).padding(.trailing, 7)
                                         }
                                     }
                             }
@@ -331,11 +331,11 @@ struct KeyboardShortcutsSettings: View {
             }
             Divider()
             HStack {
-                Button("Restore Defaults") { recording = nil; draft = [:] }
+                Button("Restore Defaults".localized) { recording = nil; draft = [:] }
                 Spacer()
-                Button("Revert Changes") { recording = nil; draft = settings.overrides }
+                Button("Revert Changes".localized) { recording = nil; draft = settings.overrides }
                     .disabled(recording == nil && draft == settings.overrides)
-                Button("Save") { settings.save(draft) }.keyboardShortcut(.defaultAction)
+                Button("Save".localized) { settings.save(draft) }.keyboardShortcut(.defaultAction)
                     .buttonStyle(.borderedProminent)
                     .disabled(recording != nil || draft == settings.overrides || ShortcutSettings.problem(in: draft) != nil)
             }
@@ -352,8 +352,8 @@ struct ShortcutRecorder: NSViewRepresentable {
     func updateNSView(_ button: RecorderButton, context: Context) {
         button.start = start; button.finish = finish
         button.recording = recording && context.environment.isEnabled
-        button.title = recording ? "Press keys…" : chord.label
-        button.setAccessibilityLabel(recording ? "Press a shortcut" : chord.label)
+        button.title = recording ? "Press keys…".localized : chord.label
+        button.setAccessibilityLabel(recording ? "Press a shortcut".localized : chord.label)
         if button.recording, button.window?.firstResponder !== button { button.window?.makeFirstResponder(button) }
     }
     final class RecorderButton: NSButton {

@@ -23,9 +23,9 @@ struct ShapeControls: View {
                 session.shapeKind = kind
             }),
                                      options: ShapeKind.allCases) {
-                Text($0.rawValue)
+                Text($0.localizedName)
             }.fixedSize()
-            .help("Shift-U (or Tab) steps through Rectangle, Ellipse and Line")
+            .help("Shift-U (or Tab) steps through Rectangle, Ellipse and Line".localized)
             HStack(spacing: 6) {
                 Text(showsStroke ? "Fill" : "Color")
                 Button { session.openShapeFillPicker() } label: {
@@ -33,10 +33,10 @@ struct ShapeControls: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Fill color")
-                .help(editsLine ? "Color of the selected line"
-                      : session.shapeKind == .line ? "Color of the next line"
-                      : editsSelection ? "Fill color of the selected shape"
-                      : "Shapes fill with the foreground color; click to change it")
+                .help(editsLine ? "Color of the selected line".localized
+                      : session.shapeKind == .line ? "Color of the next line".localized
+                      : editsSelection ? "Fill color of the selected shape".localized
+                      : "Shapes fill with the foreground color; click to change it".localized)
             }
             if showsStroke {
                 HStack(spacing: 6) {
@@ -58,7 +58,7 @@ struct ShapeControls: View {
                         .arrowSteps(value: { session.displayedStrokeWidth },
                                     change: { session.setDisplayedStrokeWidth($0) })
                 }
-                .help("Stroke drawn inside the shape, in pixels. 0 draws none")
+                .help("Stroke drawn inside the shape, in pixels. 0 draws none".localized)
             }
             if showsLine {
                 HStack(spacing: 6) {
@@ -76,28 +76,28 @@ struct ShapeControls: View {
                 }
                 HStack(spacing: 6) {
                     Text("Style")
-                    Picker("Style", selection: Binding(get: { session.displayedLineStyle },
+                    Picker("Style".localized, selection: Binding(get: { session.displayedLineStyle },
                                                       set: { session.setDisplayedLineStyle($0) })) {
                         ForEach(ShapeLineStyle.allCases, id: \.self) { style in
-                            Image(nsImage: LineSample.style(style)).accessibilityLabel(style.rawValue).tag(style)
+                            Image(nsImage: LineSample.style(style)).accessibilityLabel(style.localizedName).tag(style)
                         }
                     }
                     .pickerStyle(.menu).labelsHidden().fixedSize()
                 }
-                .help(editsLine ? "Dashes of the selected line; they grow with its width"
-                      : "Solid, dashed or dotted; dashes grow with the line's width")
+                .help(editsLine ? "Dashes of the selected line; they grow with its width".localized
+                      : "Solid, dashed or dotted; dashes grow with the line's width".localized)
                 HStack(spacing: 6) {
                     Text("Cap")
-                    Picker("Cap", selection: Binding(get: { session.displayedLineCap },
+                    Picker("Cap".localized, selection: Binding(get: { session.displayedLineCap },
                                                     set: { session.setDisplayedLineCap($0) })) {
                         ForEach(ShapeLineCap.allCases, id: \.self) { cap in
-                            Label { Text(cap.rawValue) } icon: { Image(nsImage: LineSample.cap(cap)) }.tag(cap)
+                            Label { Text(cap.localizedName) } icon: { Image(nsImage: LineSample.cap(cap)) }.tag(cap)
                         }
                     }
                     .pickerStyle(.menu).labelsHidden().fixedSize()
                 }
-                .help(editsLine ? "How this line's ends are finished"
-                      : "How the line's ends, and each of its dashes and dots, are finished")
+                .help(editsLine ? "How this line's ends are finished".localized
+                      : "How the line's ends, and each of its dashes and dots, are finished".localized)
             }
             if showsRadius {
                 HStack(spacing: 6) {
@@ -113,16 +113,16 @@ struct ShapeControls: View {
                                     change: { session.setDisplayedCornerRadius($0) })
                 }
                 .help(editsSelection
-                      ? "Round this rectangle's corners by this many pixels; 0 keeps them square"
-                      : "Round the rectangle's corners by this many pixels; 0 keeps them square")
-                Toggle("Smooth Corners", isOn: Binding(get: { session.displayedShapeSmoothing },
+                      ? "Round this rectangle's corners by this many pixels; 0 keeps them square".localized
+                      : "Round the rectangle's corners by this many pixels; 0 keeps them square".localized)
+                Toggle("Smooth Corners".localized, isOn: Binding(get: { session.displayedShapeSmoothing },
                                                       set: { session.setDisplayedShapeSmoothing($0) }))
                     .toggleStyle(.checkbox)
                     .fixedSize()
                     .disabled(session.displayedCornerRadius <= 0)
                     .help(session.displayedCornerRadius <= 0
-                          ? "Set a radius above 0 to use smooth corners."
-                          : "Use smooth squircle corners at 60% smoothing, matching Figma's iOS setting")
+                          ? "Set a radius above 0 to use smooth corners.".localized
+                          : "Use smooth squircle corners at 60% smoothing, matching Figma's iOS setting".localized)
             }
             Spacer(minLength: 0)
         }

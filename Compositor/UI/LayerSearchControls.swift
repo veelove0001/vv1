@@ -120,14 +120,14 @@ struct LayersHeader: View {
                 searching.toggle()
             } label: { headerIcon(searching ? "xmark" : "magnifyingglass") }
                 .buttonStyle(.plain)
-                .help(searching ? "Close the search" : "Search layers by name")
-                .accessibilityLabel(searching ? "Close search" : "Search layers")
+                .help(searching ? "Close the search".localized : "Search layers by name".localized)
+                .accessibilityLabel(searching ? "Close search".localized : "Search layers".localized)
                 .accessibilityIdentifier("layerSearchButton")
             Button { isPresentingFilter.toggle() } label: {
                 headerIcon("line.3.horizontal.decrease", active: !session.layerTypeFilter.isEmpty)
             }
             .buttonStyle(.plain)
-            .help("Show only some kinds of layer").accessibilityLabel("Filter the layer list")
+            .help("Show only some kinds of layer".localized).accessibilityLabel("Filter the layer list")
             .popover(isPresented: $isPresentingFilter) { typeFilterPopover }
         }
         // As tall as the search field, so the row keeps its height when the title turns into one.
@@ -147,7 +147,7 @@ struct LayersHeader: View {
     /// The funnel's contents: All Layers reads as on while no toggle is on, and turning it on clears them.
     private var typeFilterPopover: some View {
         VStack(alignment: .leading) {
-            Toggle("All Layers", systemImage: "square.3.layers.3d", isOn: Binding(
+            Toggle("All Layers".localized, systemImage: "square.3.layers.3d", isOn: Binding(
                 get: { session.layerTypeFilter.isEmpty },
                 set: { on in if on { session.clearLayerTypeFilter() } }
             ))
@@ -204,7 +204,7 @@ private struct PlainSearchText: NSViewRepresentable {
         field.drawsBackground = false
         field.focusRingType = .none
         field.font = .systemFont(ofSize: NSFont.systemFontSize)
-        field.placeholderString = "Search Layers"
+        field.placeholderString = "Search Layers".localized
         field.cell?.usesSingleLineMode = true
         field.cell?.isScrollable = true
         field.delegate = context.coordinator

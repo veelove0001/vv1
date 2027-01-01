@@ -67,8 +67,8 @@ struct GIFTimeline: View {
                     .frame(width: 20, height: 18)
             }
             .disabled(!canPlay || requestedFrame != nil)
-            .help(isPlaying ? "Pause" : "Play")
-            .accessibilityLabel(isPlaying ? "Pause" : "Play")
+            .help(isPlaying ? "Pause".localized : "Play".localized)
+            .accessibilityLabel(isPlaying ? "Pause".localized : "Play".localized)
 
             Menu { delayMenu } label: {
                 Text(timing.mode == .uniform ? "\(Int(delay.rounded())) ms" : originalDelays())
@@ -76,7 +76,7 @@ struct GIFTimeline: View {
             }
             .menuStyle(.button).buttonStyle(.bordered).menuIndicator(.hidden).fixedSize()
             .disabled(!canEditTiming)
-            .help("How long each frame shows")
+            .help("How long each frame shows".localized)
             .accessibilityLabel("Frame delay")
             .accessibilityValue(timing.mode == .uniform ? "\(Int(delay.rounded())) ms" : originalDelays())
 
@@ -133,8 +133,8 @@ struct GIFTimeline: View {
         .contentShape(Rectangle())
         .onTapGesture { requestFrame(frame.index) }
         .contextMenu {
-            Button("Duplicate Frame") { Task { await onDuplicateFrame(frame.index) } }.disabled(!canEditFrames)
-            Button("Delete Frame") { Task { await onDeleteFrame(frame.index) } }.disabled(!canEditFrames || frames.count < 2)
+            Button("Duplicate Frame".localized) { Task { await onDuplicateFrame(frame.index) } }.disabled(!canEditFrames)
+            Button("Delete Frame".localized) { Task { await onDeleteFrame(frame.index) } }.disabled(!canEditFrames || frames.count < 2)
         }
         .id(frame.index)
         .accessibilityLabel("Frame \(number)")

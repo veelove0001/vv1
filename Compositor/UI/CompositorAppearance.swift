@@ -43,6 +43,9 @@ enum CompositorAppearance: String, CaseIterable {
     static let graphBackground = Color(nsColor: NSColor(name: nil) { appearance in
         NSColor(white: 0, alpha: isLight(appearance) ? 0.06 : 0.35)
     })
+
+    /// The localized name.
+    var localizedName: String { rawValue.localized }
 }
 
 /// A segmented choice, its label hidden unless asked for.

@@ -86,12 +86,12 @@ struct MovieTimeline: View {
             Button { togglePlayback() } label: {
                 controlIcon(observer == nil ? "play.fill" : "pause.fill")
             }
-            .accessibilityLabel(observer == nil ? "Play" : "Pause")
+            .accessibilityLabel(observer == nil ? "Play".localized : "Pause".localized)
             Button { muted.toggle() } label: {
                 controlIcon(muted ? "speaker.slash.fill" : "speaker.wave.2.fill")
             }
-                .accessibilityLabel(muted ? "Unmute movie" : "Mute movie")
-                .help(muted ? "Unmute movie" : "Mute movie")
+                .accessibilityLabel(muted ? "Unmute movie".localized : "Mute movie".localized)
+                .help(muted ? "Unmute movie".localized : "Mute movie".localized)
             AppSlider(value: Binding(get: { requested ?? link.seconds }, set: { if dragging { scrub($0) } else { seek($0) } }),
                       in: 0...link.duration, onEditingChanged: { editing in
                 if editing { job?.cancel(); job = nil; stopPlayback() }
@@ -106,8 +106,8 @@ struct MovieTimeline: View {
         .frame(height: LayersFooter.height)
         .contentShape(Rectangle())
         .contextMenu {
-            Button("Grab Frame") { grab() }.disabled(job != nil || observer != nil || !session.canEditLayers)
-            Button("Relink…") { relink() }
+            Button("Grab Frame".localized) { grab() }.disabled(job != nil || observer != nil || !session.canEditLayers)
+            Button("Relink…".localized) { relink() }
         }
         .onChange(of: muted) { _, value in
             if let playback = session.moviePlayback, playback.id == layer.id {

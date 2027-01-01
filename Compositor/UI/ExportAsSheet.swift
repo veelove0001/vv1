@@ -126,11 +126,11 @@ struct ExportAsSheet: View {
                         isGIFPreviewPlaying.toggle()
                     } label: { Image(systemName: isGIFPreviewPlaying ? "pause.fill" : "play.fill").foregroundStyle(.white) }
                         .disabled(!isReady)
-                        .help(isGIFPreviewPlaying ? "Pause the animation preview." : "Play the animation preview.")
-                        .accessibilityLabel(isGIFPreviewPlaying ? "Pause animation preview" : "Play animation preview")
+                        .help(isGIFPreviewPlaying ? "Pause the animation preview.".localized : "Play the animation preview.".localized)
+                        .accessibilityLabel(isGIFPreviewPlaying ? "Pause animation preview".localized : "Play animation preview".localized)
                 }
-                Button("Fit") { zoom = nil }.disabled(zoom == nil)
-                    .help("Show the whole image (⌘0)")
+                Button("Fit".localized) { zoom = nil }.disabled(zoom == nil)
+                    .help("Show the whole image (⌘0)".localized)
                 Button { zoomBy(1) } label: { Image(systemName: "plus.magnifyingglass") }
                     .disabled(JPEGPreview.step(from: shownZoom, in: 1) == nil)
                     .help("Zoom in (⌘+), now \(percent). At 100% each pixel of the export is one pixel of the screen")
@@ -149,7 +149,7 @@ struct ExportAsSheet: View {
                     ProgressView().padding().background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
                 }
             }.frame(width: JPEGPreview.frame.width, height: JPEGPreview.frame.height).clipped()
-                .help("Enabled masks apply here, as on the canvas. Drag or scroll to move around; double-click switches between Fit and 100%.")
+                .help("Enabled masks apply here, as on the canvas. Drag or scroll to move around; double-click switches between Fit and 100%.".localized)
             Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 12, verticalSpacing: 12) {
                 GridRow {
                     Text("Format")
@@ -168,16 +168,16 @@ struct ExportAsSheet: View {
                 GridRow {
                     Text("Size")
                     HStack(spacing: 6) {
-                        sizeField(width, set: setWidth).help("Width in pixels; the height follows, keeping the proportions")
+                        sizeField(width, set: setWidth).help("Width in pixels; the height follows, keeping the proportions".localized)
                         Text("×").foregroundStyle(.secondary)
-                        sizeField(height, set: setHeight).help("Height in pixels; the width follows, keeping the proportions")
+                        sizeField(height, set: setHeight).help("Height in pixels; the width follows, keeping the proportions".localized)
                         Text("px").foregroundStyle(.secondary)
                         Menu("\(scalePercent)%") {
                             ForEach([25, 50, 75, 100, 200], id: \.self) { percent in
                                 Button("\(percent)%") { setScale(Double(percent) / 100) }
                             }
                         }
-                        .fixedSize().help("Scale the export: the document stays as it is")
+                        .fixedSize().help("Scale the export: the document stays as it is".localized)
                     }
                 }
                 }
@@ -197,25 +197,25 @@ struct ExportAsSheet: View {
                             Text(format == .webp && options.quality >= 1 ? "Lossless" : "\(Int((options.quality * 100).rounded()))%")
                                 .monospacedDigit().frame(width: format == .webp ? 60 : 45, alignment: .trailing)
                         }
-                        .help(format == .webp ? "At 100%, WebP is lossless: every pixel is kept, as in a PNG." : "")
+                        .help(format == .webp ? "At 100%, WebP is lossless: every pixel is kept, as in a PNG.".localized : "")
                     }
                 }
                 if format == .mov {
                     GridRow {
                         Text("Quality")
-                        Picker("Quality", selection: $movieQuality) {
-                            ForEach(MovieQuality.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                        Picker("Quality".localized, selection: $movieQuality) {
+                            ForEach(MovieQuality.allCases, id: \.self) { Text($0.rawValue.localized).tag($0) }
                         }
                         .labelsHidden().fixedSize()
-                        .help("Medium and Low make a smaller file at the same size in pixels")
+                        .help("Medium and Low make a smaller file at the same size in pixels".localized)
                     }
                 }
                 if format == .png, deepRaster != nil {
                     GridRow {
                         Text("Depth")
-                        Toggle("16 bits per channel", isOn: $sixteenBit)
+                        Toggle("16 bits per channel".localized, isOn: $sixteenBit)
                             .toggleStyle(.checkbox)
-                            .help("Keep the 16-bit layers' full precision, in a file about twice the size")
+                            .help("Keep the 16-bit layers' full precision, in a file about twice the size".localized)
                     }
                 }
                 if takesCMYK {
@@ -226,8 +226,8 @@ struct ExportAsSheet: View {
                             // CMYK goes through View › CMYK › Profile's profile, named under the settings; a printer's own
                             // can be loaded here too.
                             if cmyk {
-                                Button("Load Profile…") { loadProfile() }
-                                    .help("Use a CMYK ICC profile, such as the one your printer gave you")
+                                Button("Load Profile…".localized) { loadProfile() }
+                                    .help("Use a CMYK ICC profile, such as the one your printer gave you".localized)
                             }
                         }
                     }
@@ -235,7 +235,7 @@ struct ExportAsSheet: View {
                 if format == .channelPack {
                     ForEach(Array(ChannelPack.Channel.allCases.enumerated()), id: \.offset) { index, channel in
                         GridRow {
-                            Text(channel.rawValue)
+                            Text(channel.localizedName)
                             channelPicker(index, channel: channel)
                         }
                     }
@@ -257,9 +257,9 @@ struct ExportAsSheet: View {
                     }
                     GridRow {
                         Text("Transparency")
-                        Toggle("Keep transparent areas", isOn: $gifOptions.keepsTransparency)
+                        Toggle("Keep transparent areas".localized, isOn: $gifOptions.keepsTransparency)
                             .toggleStyle(.checkbox)
-                            .help("GIF keeps fully transparent or opaque pixels; soft edges use a 50% threshold.")
+                            .help("GIF keeps fully transparent or opaque pixels; soft edges use a 50% threshold.".localized)
                     }
                     GridRow {
                         Text("Frames")
@@ -272,7 +272,7 @@ struct ExportAsSheet: View {
                     GridRow(alignment: .center) {
                         Text("Background")
                         DialogColorSwatch(title: "Export Background", color: format == .gif ? gifMatte : matte, session: session)
-                            .help("Color that fills transparent areas")
+                            .help("Color that fills transparent areas".localized)
                     }
                 }
             }
@@ -288,20 +288,20 @@ struct ExportAsSheet: View {
                     ProgressView(value: movieProgress).frame(width: 140)
                 } else if isReady, format == .mov {
                     if movieSize > 0 {
-                        Text("About " + ByteCountFormatter.string(fromByteCount: Int64(Double(movieSize) * movieQuality.share), countStyle: .file))
-                            .monospacedDigit().help("An estimate: plain footage takes less, busy footage can take more")
+                        Text(String.localizedStringWithFormat(NSLocalizedString("About %@", comment: ""), ByteCountFormatter.string(fromByteCount: Int64(Double(movieSize) * movieQuality.share), countStyle: .file)))
+                            .monospacedDigit().help("An estimate: plain footage takes less, busy footage can take more".localized)
                     }
                 } else if isReady, let result {
                     Text(ByteCountFormatter.string(fromByteCount: Int64(result.data.count), countStyle: .file)).monospacedDigit()
                 } else if error == nil {
-                    Text(format == .gif ? gifProgress.map { "Encoding frame \(min($0.completed + 1, $0.total)) of \($0.total)…" } ?? "Updating…" : "Updating…")
+                    Text(format == .gif ? gifProgress.map { String.localizedStringWithFormat(NSLocalizedString("Encoding frame %lld of %lld…", comment: ""), min($0.completed + 1, $0.total), $0.total) } ?? "Updating…".localized : "Updating…".localized)
                         .foregroundStyle(.secondary).monospacedDigit()
                 }
-                Button("Cancel") {
+                Button("Cancel".localized) {
                     if let movieJob { return movieJob.cancel() }
                     DialogColorSwatch.closePicker(session); finish(nil)
                 }.configuredNativeShortcut(.escape)
-                Button("Export…") {
+                Button("Export…".localized) {
                     DialogColorSwatch.closePicker(session)
                     if format == .jpeg || format == .webp { UserDefaults.standard.set(options.quality, forKey: Self.qualityKey) }
                     if format == .channelPack, let snapshot { Self.channelChoices[snapshot.manifest.documentID] = channels }
@@ -465,17 +465,17 @@ struct ExportAsSheet: View {
     /// the line under the settings.
     private var colorMenu: some View {
         Menu(cmyk ? "CMYK" : "RGB") {
-            Toggle("RGB", isOn: Binding(get: { !cmyk }, set: { if $0 { cmyk = false } }))
-            Toggle("CMYK", isOn: Binding(get: { cmyk }, set: { if $0 { cmyk = true } }))
+            Toggle("RGB".localized, isOn: Binding(get: { !cmyk }, set: { if $0 { cmyk = false } }))
+            Toggle("CMYK".localized, isOn: Binding(get: { cmyk }, set: { if $0 { cmyk = true } }))
         }
         .menuStyle(.button).buttonStyle(.bordered).fixedSize()
-        .help("CMYK writes a printer's inks through the profile in View › CMYK › Profile")
+        .help("CMYK writes a printer's inks through the profile in View › CMYK › Profile".localized)
     }
 
     private func loadProfile() {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [UTType(filenameExtension: "icc") ?? .data, UTType(filenameExtension: "icm") ?? .data]
-        panel.message = "Choose a CMYK ICC profile, such as the one your printer gave you"
+        panel.message = "Choose a CMYK ICC profile, such as the one your printer gave you".localized
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do { session.proofProfile = try CMYK.load(url) }
         catch { self.error = error.localizedDescription }
@@ -487,22 +487,22 @@ struct ExportAsSheet: View {
         let others = formats.filter { $0 != .png && $0 != .jpeg }
         let chosen = others.contains(format)
         let menu = Menu {
-            Picker("More formats", selection: $format) {
+            Picker("More formats".localized, selection: $format) {
                 ForEach(others, id: \.self) { Text($0.rawValue).tag($0) }
             }
             .pickerStyle(.inline).labelsHidden()
         } label: {
-            Text(chosen ? format.rawValue : "More")
+            Text(chosen ? format.rawValue : "More".localized)
         }
         .menuStyle(.button).fixedSize()
-        .help("Other formats: WebP for the web, TIFF, PDF and GIF\(others.contains(.exr) ? ", EXR to keep light brighter than white" : ""), Channel Pack for game textures, and PSD to keep the layers for Photoshop")
+        .help("Other formats: WebP for the web, TIFF, PDF and GIF\(others.contains(.exr) ? ", EXR to keep light brighter than white".localized : ""), Channel Pack for game textures, and PSD to keep the layers for Photoshop")
         if chosen { menu.buttonStyle(.borderedProminent) } else { menu.buttonStyle(.bordered) }
     }
 
     /// A channel's source: one of the document's layers or groups, top first, or solid black or white.
     private func channelPicker(_ index: Int, channel: ChannelPack.Channel) -> some View {
         let layers = snapshot?.manifest.layers ?? []
-        return Picker(channel.rawValue, selection: $channels[index]) {
+        return Picker(channel.localizedName, selection: $channels[index]) {
             Text("Black").tag(ChannelPack.Source.black)
             Text("White").tag(ChannelPack.Source.white)
             Divider()
@@ -511,7 +511,7 @@ struct ExportAsSheet: View {
             }
         }
         .labelsHidden().frame(width: 260)
-        .help("What fills the \(channel.rawValue.lowercased()) channel: a layer or group read as grayscale, or solid black or white")
+        .help("What fills the \(channel.localizedName) channel: a layer or group read as grayscale, or solid black or white")
     }
 
     private func sizeField(_ value: Int, set: @escaping (Int) -> Void) -> some View {

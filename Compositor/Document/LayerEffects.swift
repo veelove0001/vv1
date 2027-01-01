@@ -265,6 +265,9 @@ nonisolated enum LayerEffectKind: String, CaseIterable, Sendable {
     case innerGlow = "Inner Glow"
     case stroke = "Stroke"
     case fill = "Fill"
+
+    /// The localized name.
+    var localizedName: String { rawValue.localized }
 }
 
 struct LayerEffectSelection: Equatable {
@@ -347,7 +350,7 @@ extension EditorSession {
             showEffects(before, on: editing.layerID)
             if commit {
                 setEffects(edited, on: editing.layerID,
-                           name: (original.contains(editing.kind) ? "Edit " : "Add ") + editing.kind.rawValue)
+                           name: String.localizedStringWithFormat(NSLocalizedString(original.contains(editing.kind) ? "Edit %@" : "Add %@", comment: ""), editing.kind.localizedName))
             }
         }
         effectsEditing = nil
@@ -364,7 +367,7 @@ extension EditorSession {
         document?.layers[index].effects = effects.isEmpty ? nil : effects
     }
 
-    func setEffects(_ effects: LayerEffects, on id: UUID? = nil, name: String = "Layer Effects") {
+    func setEffects(_ effects: LayerEffects, on id: UUID? = nil, name: String = "Layer Effects".localized) {
         guard canEditLayers, effects.isValid,
               let index = document?.layers.firstIndex(where: { $0.id == (id ?? activeLayerID) }),
               document?.layers[index].isGroup == false, document?.layers[index].asset != nil,
@@ -402,7 +405,7 @@ extension EditorSession {
         }
         var effects = document?.layers.first(where: { $0.id == target })?.effects ?? LayerEffects()
         effects.take(kind, from: original)
-        setEffects(effects, on: target, name: "Copy " + kind.rawValue)
+        setEffects(effects, on: target, name: String.localizedStringWithFormat(NSLocalizedString("Copy %@", comment: ""), kind.localizedName))
         selectEffect(kind, on: target)
     }
 
@@ -410,7 +413,7 @@ extension EditorSession {
         guard var effects = document?.layers.first(where: { $0.id == id })?.effects else { return }
         let enabled = effects.isEnabled(kind)
         effects.setEnabled(!enabled, for: kind)
-        setEffects(effects, on: id, name: (enabled ? "Hide " : "Show ") + kind.rawValue)
+        setEffects(effects, on: id, name: String.localizedStringWithFormat(NSLocalizedString(enabled ? "Hide %@" : "Show %@", comment: ""), kind.localizedName))
     }
 
     func removeSelectedEffect() {
@@ -420,7 +423,7 @@ extension EditorSession {
         guard var effects = document?.layers.first(where: { $0.id == selectedEffect.layerID })?.effects,
               effects.contains(selectedEffect.kind) else { effectSelection = nil; return }
         effects.remove(selectedEffect.kind)
-        setEffects(effects, on: selectedEffect.layerID, name: "Remove " + selectedEffect.kind.rawValue)
+        setEffects(effects, on: selectedEffect.layerID, name: String.localizedStringWithFormat(NSLocalizedString("Remove %@", comment: ""), selectedEffect.kind.localizedName))
         effectSelection = nil
     }
 }

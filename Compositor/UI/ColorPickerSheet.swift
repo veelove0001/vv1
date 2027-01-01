@@ -35,8 +35,8 @@ struct ColorPickerSheet: View {
                     Text("Click the canvas to sample").font(.caption).foregroundStyle(.secondary).fixedSize()
                 }
                 Spacer(minLength: 12)
-                Button("Cancel") { finish(false) }.configuredNativeShortcut(.escape)
-                Button("OK") { finish(true) }.configuredNativeShortcut(.return).buttonStyle(.borderedProminent)
+                Button("Cancel".localized) { finish(false) }.configuredNativeShortcut(.escape)
+                Button("OK".localized) { finish(true) }.configuredNativeShortcut(.return).buttonStyle(.borderedProminent)
             }
         }
         .padding(20)
@@ -110,7 +110,7 @@ struct ColorPickerSheet: View {
         })
         .padding(.vertical, -overhang)
         .accessibilityLabel("Hue")
-        .accessibilityValue("\(Int(hsb.hue.rounded())) degrees")
+        .accessibilityValue(String.localizedStringWithFormat(NSLocalizedString("%lld degrees", comment: ""), Int(hsb.hue.rounded())))
     }
 
     /// The new color over the one the picker opened with; clicking the old one goes back to it, as in Photoshop.
@@ -120,7 +120,7 @@ struct ColorPickerSheet: View {
             state.original.swiftUI
                 .contentShape(Rectangle())
                 .onTapGesture { state.pick(state.original) }
-                .help("The color before: click to go back to it")
+                .help("The color before: click to go back to it".localized)
                 .accessibilityLabel("Current color")
         }
         .frame(width: 64, height: 64)

@@ -28,6 +28,9 @@ nonisolated enum LayerAlignment: String, CaseIterable, Sendable {
         case .bottom: return CGSize(width: 0, height: target.maxY - box.maxY)
         }
     }
+
+    /// The localized name.
+    var localizedName: String { rawValue.localized }
 }
 
 nonisolated enum LayerDistribution: String, CaseIterable, Sendable {
@@ -74,6 +77,9 @@ nonisolated enum LayerDistribution: String, CaseIterable, Sendable {
         }
         return offsets
     }
+
+    /// The localized name.
+    var localizedName: String { rawValue.localized }
 }
 
 extension EditorSession {
@@ -129,14 +135,14 @@ extension EditorSession {
         if let selection, !selection.isEmpty { target = selection.path.boundingBoxOfPath }
         else if items.count == 1 { target = CGRect(origin: .zero, size: document.size) }
         else { target = items.map(\.box).reduce(CGRect.null) { $0.union($1) } }
-        move(items, by: items.map { alignment.offset(of: $0.box, to: target) }, name: "Align " + alignment.rawValue)
+        move(items, by: items.map { alignment.offset(of: $0.box, to: target) }, name: String.localizedStringWithFormat(NSLocalizedString("Align %@", comment: ""), alignment.localizedName))
     }
 
     func distributeLayers(_ distribution: LayerDistribution) {
         commitTransform()
         let items = alignmentItems
         guard items.count > 2 else { return }
-        move(items, by: distribution.offsets(of: items.map(\.box)), name: "Distribute " + distribution.rawValue)
+        move(items, by: distribution.offsets(of: items.map(\.box)), name: String.localizedStringWithFormat(NSLocalizedString("Distribute %@", comment: ""), distribution.localizedName))
     }
 
     /// Moves each item's layers by its offset, rounded to whole pixels so nothing lands between them and has to be

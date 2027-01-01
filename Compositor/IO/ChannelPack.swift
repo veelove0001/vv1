@@ -17,7 +17,10 @@ nonisolated enum ChannelPack {
             case .alpha: ["a", "alpha"]
             }
         }
-    }
+    
+        /// The localized name.
+        var localizedName: String { rawValue.localized }
+}
 
     /// What fills a channel: a layer or group, read as grayscale, or solid black or white.
     enum Source: Hashable, Sendable {

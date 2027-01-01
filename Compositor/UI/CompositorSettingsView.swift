@@ -13,7 +13,10 @@ struct CompositorSettingsView: View {
             case .updates: "arrow.down.circle"
             }
         }
-    }
+    
+        /// The localized name.
+        var localizedName: String { rawValue.localized }
+}
 
     let updater: SPUUpdater
     @State private var page = Page.general
@@ -27,7 +30,7 @@ struct CompositorSettingsView: View {
                     } label: {
                         VStack(spacing: 4) {
                             Image(systemName: tab.symbol).font(.system(size: 20)).frame(height: 24)
-                            Text(tab.rawValue)
+                            Text(tab.localizedName)
                         }
                         .frame(width: 78, height: 52)
                         .foregroundStyle(page == tab ? .primary : .secondary)
@@ -36,7 +39,7 @@ struct CompositorSettingsView: View {
                         .contentShape(.rect(cornerRadius: 8))
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(tab.rawValue)
+                    .accessibilityLabel(tab.localizedName)
                     .accessibilityAddTraits(page == tab ? .isSelected : [])
                 }
             }
@@ -97,8 +100,8 @@ private struct GeneralSettings: View {
     @AppStorage(DirectImageSave.defaultsKey) private var directImageSave = false
     @AppStorage(DirectImageSave.qualityKey) private var jpegQuality = DirectImageSave.defaultQuality
     @AppStorage(MCPAccess.defaultsKey) private var access = MCPAccess.undecided
-    private let directImageSaveDescription = "Open a compatible PNG or JPEG, then press ⌘S to overwrite the original. Layered images and unsupported edits save as .comp projects."
-    private let mcpDescription = "Lets AI apps view and edit your open projects."
+    private let directImageSaveDescription = "Open a compatible PNG or JPEG, then press ⌘S to overwrite the original. Layered images and unsupported edits save as .comp projects.".localized
+    private let mcpDescription = "Lets AI apps view and edit your open projects.".localized
 
     var body: some View {
         ScrollView {
@@ -111,7 +114,7 @@ private struct GeneralSettings: View {
                         CompositorSegmentedPicker("Appearance", selection: Binding(get: { appearance }, set: { option in
                             appearance = option
                             option.apply()
-                        }), options: CompositorAppearance.allCases) { Text($0.rawValue) }
+                        }), options: CompositorAppearance.allCases) { Text($0.localizedName) }
                         .fixedSize()
                     }
                 }
@@ -123,7 +126,7 @@ private struct GeneralSettings: View {
                         }
                         .accessibilityHidden(true)
                         Spacer()
-                        Toggle("Save edits to original images", isOn: $directImageSave)
+                        Toggle("Save edits to original images".localized, isOn: $directImageSave)
                             .toggleStyle(.switch)
                             .controlSize(.small)
                             .labelsHidden()
@@ -148,7 +151,7 @@ private struct GeneralSettings: View {
                         }
                         .accessibilityHidden(true)
                         Spacer()
-                        Toggle("Allow MCP control", isOn: Binding(get: { access == .allowed }, set: {
+                        Toggle("Allow MCP control".localized, isOn: Binding(get: { access == .allowed }, set: {
                             access = $0 ? .allowed : .denied
                         }))
                         .toggleStyle(.switch)
@@ -179,15 +182,15 @@ private struct FilterSettingsPage: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 11) {
                 SettingsPageTitle(title: "Filters").overlay(alignment: .trailing) {
-                    Button("Show All") { settings.showAll() }
+                    Button("Show All".localized) { settings.showAll() }
                         .disabled(settings.hidden.isEmpty)
                 }
                 let shortcut = ShortcutSettings.shared.menu("f", modifiers: [.command])
                 Text("Hidden filters are still available in Search Commands\(shortcut.isNone ? "" : " (\(shortcut.label))").")
                     .font(.callout).foregroundStyle(.secondary)
                 HStack(alignment: .top, spacing: 14) {
-                    column("Filter & Adjustment Layer", filters: FilterMenuSettings.layerFilters)
-                    column("Filter Only", filters: FilterMenuSettings.otherFilters)
+                    column("Filter & Adjustment Layer".localized, filters: FilterMenuSettings.layerFilters)
+                    column("Filter Only".localized, filters: FilterMenuSettings.otherFilters)
                 }
                 .padding(.top, 6)
             }
@@ -201,7 +204,7 @@ private struct FilterSettingsPage: View {
                 .accessibilityAddTraits(.isHeader)
             Divider().padding(.horizontal, 7).padding(.top, 11).padding(.bottom, 6)
             ForEach(filters, id: \.self) { kind in
-                FilterVisibilityRow(name: kind.rawValue, isVisible: Binding(get: { !settings.hidden.contains(kind) }, set: {
+                FilterVisibilityRow(name: kind.localizedName, isVisible: Binding(get: { !settings.hidden.contains(kind) }, set: {
                     settings.setVisible($0, for: kind)
                 }))
             }
@@ -258,10 +261,10 @@ private struct UpdateSettings: View {
 
                 SettingsCard {
                     Text("Software Update").font(.headline)
-                    detail("Installed version", value: installedVersion)
-                    detail("Last checked", value: lastChecked?.formatted(date: .abbreviated, time: .shortened) ?? "Never")
+                    detail("Installed version".localized, value: installedVersion)
+                    detail("Last checked".localized, value: lastChecked?.formatted(date: .abbreviated, time: .shortened) ?? "Never".localized)
                     Divider()
-                    Toggle("Check for updates automatically", isOn: Binding(get: { checksAutomatically }, set: {
+                    Toggle("Check for updates automatically".localized, isOn: Binding(get: { checksAutomatically }, set: {
                         checksAutomatically = $0
                         updater.automaticallyChecksForUpdates = $0
                     }))
@@ -351,21 +354,21 @@ private struct MCPClientRow: View {
                         Circle().fill(.green).frame(width: 6, height: 6).accessibilityLabel("Connected")
                     }
                 }
-                Text(note).font(SettingsText.note).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text(note.localized).font(SettingsText.note).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
             Group {
             switch client {
             case .chatGPT:
                 if connect.chatGPTConnected {
-                    Button("Disconnect") { connect.disconnectChatGPT() }
+                    Button("Disconnect".localized) { connect.disconnectChatGPT() }
                 } else {
-                    Button("Connect") { connect.connectChatGPT() }
+                    Button("Connect".localized) { connect.connectChatGPT() }
                         .disabled(MCPConnect.installed(MCPConnect.chatGPTBundleIDs) == nil)
                 }
             case .claude:
                 if connect.claudeConnected {
-                    Button("Disconnect") { connect.disconnectClaude() }
+                    Button("Disconnect".localized) { connect.disconnectClaude() }
                 } else {
                     Button(connect.claudeWaiting ? "Open Again" : "Connect") { connect.connectClaude() }
                         .disabled(MCPConnect.installed([MCPConnect.claudeBundleID]) == nil)
