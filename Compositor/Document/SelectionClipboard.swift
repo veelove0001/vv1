@@ -302,7 +302,7 @@ extension EditorSession {
                 transform: original.transform, parentID: original.parentID.map { mapping[$0] ?? $0 },
                 isGroup: original.isGroup, opacity: original.opacity, blendMode: original.blendMode,
                 mask: original.mask, maskSourceID: original.maskSourceID.map { mapping[$0] ?? $0 },
-                adjustment: original.adjustment, shape: original.shape, effects: original.effects, text: original.text,
+                adjustment: original.adjustment, shape: original.shape, vectorPath: original.vectorPath, effects: original.effects, text: original.text,
                 gifAnimation: currentGIFAnimation(for: original), movie: original.movie)
         }
         document?.layers.insert(contentsOf: copies, at: index + 1)
@@ -350,11 +350,14 @@ extension EditorSession {
     /// Inserts pixels as a new layer above the active one (inside its folder), all in one undo
     /// step. Pasting drops the selection, as in Photoshop; a drawn shape keeps it. With a folder active, the layer
     /// goes in at the folder's top, or with `besideFolder`, just above the folder, outside it.
-    func addPixelLayer(_ image: CGImage, at origin: CGPoint, name: String, editName: String, dropsSelection: Bool = true, shape: LayerShape? = nil, text: LayerText? = nil, besideFolder: Bool = false) {
+    func addPixelLayer(_ image: CGImage, at origin: CGPoint, name: String, editName: String,
+                       dropsSelection: Bool = true, shape: LayerShape? = nil,
+                       vectorPath: LayerVectorPath? = nil, text: LayerText? = nil, besideFolder: Bool = false) {
         guard let document, let thumbnail = try? PixelInvert.thumbnail(of: image) else { return }
         var layer = ImageLayer(asset: ImportedImage(image: image, thumbnail: thumbnail, name: name), origin: origin)
         layer.name = name
         layer.shape = shape
+        layer.vectorPath = vectorPath
         layer.text = text
         let intoFolder = activeLayer?.isGroup == true && !besideFolder
         layer.parentID = intoFolder ? activeLayerID : activeLayer?.parentID
